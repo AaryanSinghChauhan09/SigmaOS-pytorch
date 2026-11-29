@@ -5,8 +5,17 @@
 Part of [SigmaOS](https://github.com/AaryanSinghChauhan09/Sigma).
 
 ## Usage
-```bash
-sigmaos-pytorch --help
+```sh
+usage: sigmaos-pytorch <command> [args]
+commands:
+  add <name> <architecture>
+  hparams <name> <lr> <batch> <epochs> <optimizer>
+  train <name>
+  metric <name> <metric> <value>
+  export <name>
+  list
+  get <name>
+  trained
 ```
 
 ## License
