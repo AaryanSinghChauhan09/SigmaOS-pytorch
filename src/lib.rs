@@ -1,8 +1,8 @@
 #![forbid(unsafe_code)]
 //! SigmaOS PyTorch integration: model registry and training lifecycle management.
 
-use thiserror::Error;
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum PyTorchError {
@@ -31,12 +31,29 @@ pub struct Hyperparameters {
 }
 
 impl Hyperparameters {
-    pub fn new(learning_rate: f64, batch_size: u32, epochs: u32, optimizer: &str) -> Result<Self, PyTorchError> {
+    pub fn new(
+        learning_rate: f64,
+        batch_size: u32,
+        epochs: u32,
+        optimizer: &str,
+    ) -> Result<Self, PyTorchError> {
         if learning_rate <= 0.0 || learning_rate >= 1.0 {
-            return Err(PyTorchError::InvalidHyperparameter(format!("learning_rate {} must be in (0, 1)", learning_rate)));
+            return Err(PyTorchError::InvalidHyperparameter(format!(
+                "learning_rate {} must be in (0, 1)",
+                learning_rate
+            )));
         }
-        if batch_size == 0 { return Err(PyTorchError::InvalidHyperparameter("batch_size must be > 0".into())); }
-        Ok(Self { learning_rate, batch_size, epochs, optimizer: optimizer.to_string() })
+        if batch_size == 0 {
+            return Err(PyTorchError::InvalidHyperparameter(
+                "batch_size must be > 0".into(),
+            ));
+        }
+        Ok(Self {
+            learning_rate,
+            batch_size,
+            epochs,
+            optimizer: optimizer.to_string(),
+        })
     }
 }
 
@@ -51,11 +68,23 @@ pub struct PytorchModel {
 
 impl PytorchModel {
     pub fn new(name: &str, architecture: &str) -> Self {
-        Self { name: name.to_string(), architecture: architecture.to_string(), state: ModelState::Defined, hparams: None, metrics: Vec::new() }
+        Self {
+            name: name.to_string(),
+            architecture: architecture.to_string(),
+            state: ModelState::Defined,
+            hparams: None,
+            metrics: Vec::new(),
+        }
     }
-    pub fn set_hyperparameters(&mut self, hp: Hyperparameters) { self.hparams = Some(hp); }
-    pub fn start_training(&mut self) { self.state = ModelState::Training; }
-    pub fn complete_training(&mut self) { self.state = ModelState::Trained; }
+    pub fn set_hyperparameters(&mut self, hp: Hyperparameters) {
+        self.hparams = Some(hp);
+    }
+    pub fn start_training(&mut self) {
+        self.state = ModelState::Training;
+    }
+    pub fn complete_training(&mut self) {
+        self.state = ModelState::Trained;
+    }
     pub fn export(&mut self) -> Result<(), PyTorchError> {
         if self.state != ModelState::Trained {
             return Err(PyTorchError::TrainingNotStarted(self.name.clone()));
@@ -63,7 +92,9 @@ impl PytorchModel {
         self.state = ModelState::Exported;
         Ok(())
     }
-    pub fn log_metric(&mut self, name: &str, value: f64) { self.metrics.push((name.to_string(), value)); }
+    pub fn log_metric(&mut self, name: &str, value: f64) {
+        self.metrics.push((name.to_string(), value));
+    }
 }
 
 pub struct PyTorchRegistry {
@@ -71,18 +102,31 @@ pub struct PyTorchRegistry {
 }
 
 impl PyTorchRegistry {
-    pub fn new() -> Self { Self { models: Vec::new() } }
-    pub fn register(&mut self, m: PytorchModel) { self.models.push(m); }
+    pub fn new() -> Self {
+        Self { models: Vec::new() }
+    }
+    pub fn register(&mut self, m: PytorchModel) {
+        self.models.push(m);
+    }
     pub fn get_model(&self, name: &str) -> Result<&PytorchModel, PyTorchError> {
-        self.models.iter().find(|m| m.name == name)
+        self.models
+            .iter()
+            .find(|m| m.name == name)
             .ok_or_else(|| PyTorchError::ModelNotFound(name.to_string()))
     }
     pub fn trained_models(&self) -> Vec<&PytorchModel> {
-        self.models.iter().filter(|m| m.state == ModelState::Trained || m.state == ModelState::Exported).collect()
+        self.models
+            .iter()
+            .filter(|m| m.state == ModelState::Trained || m.state == ModelState::Exported)
+            .collect()
     }
 }
 
-impl Default for PyTorchRegistry { fn default() -> Self { Self::new() } }
+impl Default for PyTorchRegistry {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -117,7 +161,10 @@ mod tests {
         // Arrange / Act
         let result = Hyperparameters::new(1.5, 32, 10, "SGD");
         // Assert
-        assert!(matches!(result, Err(PyTorchError::InvalidHyperparameter(_))));
+        assert!(matches!(
+            result,
+            Err(PyTorchError::InvalidHyperparameter(_))
+        ));
     }
     #[test]
     fn test_model_not_found_aaa() {
@@ -179,7 +226,10 @@ mod tests {
     #[test]
     fn test_zero_batch_size_rejected_aaa() {
         // Arrange / Act / Assert
-        assert!(matches!(Hyperparameters::new(0.01, 0, 10, "SGD"), Err(PyTorchError::InvalidHyperparameter(_))));
+        assert!(matches!(
+            Hyperparameters::new(0.01, 0, 10, "SGD"),
+            Err(PyTorchError::InvalidHyperparameter(_))
+        ));
     }
 
     #[test]
@@ -190,5 +240,4 @@ mod tests {
         // Act / Assert
         assert!(reg.trained_models().is_empty());
     }
-
 }

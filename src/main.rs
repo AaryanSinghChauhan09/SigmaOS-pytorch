@@ -3,8 +3,8 @@
 //! Backed by `sigmaos_pytorch::{Hyperparameters, ModelState, PytorchModel, PyTorchRegistry}`.
 //! Models persist as JSON under `$XDG_STATE_HOME/sigmaos/pytorch.json`.
 
-use sigmaos_pytorch::{Hyperparameters, PytorchModel, PyTorchRegistry};
 use serde::{Deserialize, Serialize};
+use sigmaos_pytorch::{Hyperparameters, PyTorchRegistry, PytorchModel};
 use std::env;
 use std::fs;
 use std::path::PathBuf;
@@ -19,7 +19,9 @@ fn state_path() -> PathBuf {
     let base = env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            let mut p = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
+            let mut p = env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("/tmp"));
             p.push(".local/state");
             p
         });
@@ -65,7 +67,10 @@ fn usage() -> ! {
 }
 
 fn model_mut<'a>(state: &'a mut State, name: &str) -> Result<&'a mut PytorchModel, String> {
-    state.models.iter_mut().find(|m| m.name == name)
+    state
+        .models
+        .iter_mut()
+        .find(|m| m.name == name)
         .ok_or_else(|| format!("model '{name}' not found"))
 }
 
@@ -90,12 +95,16 @@ fn main() {
             }
             "hparams" => {
                 if args.len() != 6 {
-                    return Err("usage: sigmaos-pytorch hparams <name> <lr> <batch> <epochs> <optimizer>".into());
+                    return Err(
+                        "usage: sigmaos-pytorch hparams <name> <lr> <batch> <epochs> <optimizer>"
+                            .into(),
+                    );
                 }
                 let lr: f64 = args[2].parse().map_err(|_| "invalid lr".to_string())?;
                 let batch: u32 = args[3].parse().map_err(|_| "invalid batch".to_string())?;
                 let epochs: u32 = args[4].parse().map_err(|_| "invalid epochs".to_string())?;
-                let hp = Hyperparameters::new(lr, batch, epochs, &args[5]).map_err(|e| e.to_string())?;
+                let hp =
+                    Hyperparameters::new(lr, batch, epochs, &args[5]).map_err(|e| e.to_string())?;
                 model_mut(&mut state, &args[1])?.set_hyperparameters(hp);
                 save(&state)?;
                 println!("hyperparameters set for '{}'", args[1]);
@@ -123,13 +132,21 @@ fn main() {
                 if args.len() != 2 {
                     return Err("usage: sigmaos-pytorch export <name>".into());
                 }
-                model_mut(&mut state, &args[1])?.export().map_err(|e| e.to_string())?;
+                model_mut(&mut state, &args[1])?
+                    .export()
+                    .map_err(|e| e.to_string())?;
                 save(&state)?;
                 println!("'{}' exported", args[1]);
             }
             "list" => {
                 for m in &state.models {
-                    println!("{} [{}] {:?} metrics={}", m.name, m.architecture, m.state, m.metrics.len());
+                    println!(
+                        "{} [{}] {:?} metrics={}",
+                        m.name,
+                        m.architecture,
+                        m.state,
+                        m.metrics.len()
+                    );
                 }
                 if state.models.is_empty() {
                     println!("(no models)");
