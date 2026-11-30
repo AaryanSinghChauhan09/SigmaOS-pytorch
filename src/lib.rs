@@ -128,4 +128,67 @@ mod tests {
         // Assert
         assert!(matches!(result, Err(PyTorchError::ModelNotFound(_))));
     }
+
+    #[test]
+    fn test_model_state_transitions_aaa() {
+        // Arrange
+        let mut m = PytorchModel::new("cnn", "CNN");
+        // Act & Assert
+        assert_eq!(m.state, ModelState::Defined);
+        m.start_training();
+        assert_eq!(m.state, ModelState::Training);
+        m.complete_training();
+        assert_eq!(m.state, ModelState::Trained);
+    }
+
+    #[test]
+    fn test_export_after_training_succeeds_aaa() {
+        // Arrange
+        let mut m = PytorchModel::new("net", "MLP");
+        m.start_training();
+        m.complete_training();
+        // Act
+        m.export().unwrap();
+        // Assert
+        assert_eq!(m.state, ModelState::Exported);
+    }
+
+    #[test]
+    fn test_hyperparameters_stored_aaa() {
+        // Arrange
+        let mut m = PytorchModel::new("m", "arch");
+        // Act
+        m.set_hyperparameters(Hyperparameters::new(0.01, 64, 10, "Adam").unwrap());
+        // Assert
+        assert_eq!(m.hparams.as_ref().unwrap().batch_size, 64);
+        assert_eq!(m.hparams.as_ref().unwrap().epochs, 10);
+    }
+
+    #[test]
+    fn test_log_multiple_metrics_aaa() {
+        // Arrange
+        let mut m = PytorchModel::new("m", "a");
+        // Act
+        m.log_metric("loss", 0.5);
+        m.log_metric("acc", 0.9);
+        // Assert
+        assert_eq!(m.metrics.len(), 2);
+        assert_eq!(m.metrics[1], ("acc".to_string(), 0.9));
+    }
+
+    #[test]
+    fn test_zero_batch_size_rejected_aaa() {
+        // Arrange / Act / Assert
+        assert!(matches!(Hyperparameters::new(0.01, 0, 10, "SGD"), Err(PyTorchError::InvalidHyperparameter(_))));
+    }
+
+    #[test]
+    fn test_untrained_model_not_in_trained_list_aaa() {
+        // Arrange
+        let mut reg = PyTorchRegistry::new();
+        reg.register(PytorchModel::new("raw", "net"));
+        // Act / Assert
+        assert!(reg.trained_models().is_empty());
+    }
+
 }
