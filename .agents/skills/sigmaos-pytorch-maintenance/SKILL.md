@@ -1,6 +1,6 @@
 ---
 name: sigmaos-pytorch-maintenance
-description: Maintain SigmaOS-pytorch (system): PyTorch model lifecycle management for SigmaOS
+description: "Maintain SigmaOS-pytorch (system): PyTorch model lifecycle management for SigmaOS"
 ---
 
 # SigmaOS-pytorch Maintenance & Parity Skill
