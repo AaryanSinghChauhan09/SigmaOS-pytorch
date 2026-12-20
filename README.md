@@ -25,6 +25,6 @@ GPL-3.0-or-later
 
 Related SigmaOS **ml-dl** repositories:
 
-- [SigmaOS-scikit-learn](../SigmaOS-scikit-learn/README.md) — scikit-learn ML pipeline management for SigmaOS
-- [SigmaOS-statsmodels](../SigmaOS-statsmodels/README.md) — Statsmodels statistical model management for SigmaOS
-- [SigmaOS-tensorflow](../SigmaOS-tensorflow/README.md) — TensorFlow model lifecycle management for SigmaOS
+- [SigmaOS-scikit-learn](https://github.com/AaryanSinghChauhan09/SigmaOS-scikit-learn) — scikit-learn ML pipeline management for SigmaOS
+- [SigmaOS-statsmodels](https://github.com/AaryanSinghChauhan09/SigmaOS-statsmodels) — Statsmodels statistical model management for SigmaOS
+- [SigmaOS-tensorflow](https://github.com/AaryanSinghChauhan09/SigmaOS-tensorflow) — TensorFlow model lifecycle management for SigmaOS
