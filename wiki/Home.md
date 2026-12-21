@@ -4,7 +4,7 @@ PyTorch model lifecycle management for SigmaOS
 
 ## Overview
 
-`SigmaOS-pytorch` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-pytorch` — PyTorch model lifecycle management for SigmaOS. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
