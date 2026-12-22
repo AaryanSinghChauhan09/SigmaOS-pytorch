@@ -6,7 +6,7 @@ PyTorch model lifecycle management for SigmaOS
 
 SigmaOS-pytorch is a SigmaOS component. **Category:** ml-dl
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-pytorch`
 
 **Depends on:** (none)
 

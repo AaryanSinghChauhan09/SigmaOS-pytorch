@@ -4,5 +4,9 @@ version = "0.1.0"
 category = "ml-dl"
 description = "PyTorch model lifecycle management for SigmaOS"
 
+[contract]
+provides = ["sigmaos-pytorch"]
+depends_on = []
+
 [maturity]
 status = "implemented"
