@@ -9,4 +9,4 @@ provides = ["sigmaos-pytorch"]
 depends_on = []
 
 [maturity]
-status = "implemented"
+status = "Implemented"
