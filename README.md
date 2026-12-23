@@ -1,9 +1,9 @@
 # SigmaOS-pytorch
 
 - **Description:** PyTorch model lifecycle management for SigmaOS
-- **Language:** Rust · **Maturity:** implemented
+- **Language:** Rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~436 non-empty LOC
-- **Tests:** none detected
+- **Tests:** inline/unit tests detected
 - **Provides:** `sigmaos-pytorch`
 
 ## CLI
